@@ -1226,6 +1226,64 @@ try {
         "opt-in does not replay old events",
       );
 
+      await check("owners can heart their current revision without queuing a push", async () => {
+        await db.exec(
+          await readFile(
+            new URL("../docs/sql/20261129_selfie_owner_hearts.sql", import.meta.url),
+            "utf8",
+          ),
+        );
+        const ownerHeart = (target: Saved, hearted = true) =>
+          rpc(recipient.id, "set_heart", { ...target, hearted });
+        await denied(() => ownerHeart(selfie), /Selfie unavailable/);
+        const summary = {
+          names: ["Push other", "Push recipient"],
+          hearted: true,
+          owner_can_heart: true,
+        };
+        assert.deepEqual(await ownerHeart(replacement), summary);
+        assert.deepEqual(await ownerHeart(replacement), summary);
+        assert.deepEqual(await ownerHeart(replacement, false), {
+          ...summary,
+          names: ["Push other"],
+          hearted: false,
+        });
+        await ownerHeart(replacement);
+        const events = await db.query(
+          "select 1 from brushy_private.push_events where actor = $1 and recipient = $1 and kind = 'heart'",
+          [recipient.id],
+        );
+        assert.equal(events.rows.length, 0, "self-hearts never enter the push queue");
+        assert.equal((await work()).rows.length, 0);
+        const retake = await save(recipient.id, { ...slot, audience: "all_friends" });
+        await denied(() => ownerHeart(replacement), /Selfie unavailable/);
+        assert.deepEqual(await ownerHeart(retake, false), {
+          ...summary,
+          names: [],
+          hearted: false,
+        });
+        await heart(retake);
+        const friendDelivery = (await work()).rows[0]!;
+        assert.ok(friendDelivery);
+        assert.equal((await take(friendDelivery)).rows[0]?.value?.kind, "heart");
+
+        const unnamed = await rawUser();
+        const privateSelfie = await save(unnamed, slot);
+        assert.deepEqual(await rpc(unnamed, "set_heart", { ...privateSelfie, hearted: true }), {
+          names: ["Selfie owner"],
+          hearted: true,
+          owner_can_heart: true,
+        });
+        await denied(() => heart(privateSelfie), /Selfie unavailable/);
+        await asRole("authenticated", unnamed, "delete from public.brushings where id = $1", [
+          privateSelfie.id,
+        ]);
+        await denied(
+          () => rpc(unnamed, "set_heart", { ...privateSelfie, hearted: true }),
+          /Selfie unavailable/,
+        );
+      });
+
       await push("set_preference", { kind: "reminder", enabled: true });
       await db.query(
         "update brushy_private.push_preferences set enabled_since = '2026-03-01' where kind = 'reminder'",

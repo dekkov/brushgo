@@ -9,6 +9,9 @@ applies it.
    check-in timing, and selfie hearts. Stop if it errors. Existing check-ins
    seed the reminder ledger; previously deleted check-ins and removed hearts
    from before this migration cannot be reconstructed.
+   Then run [`20261129_selfie_owner_hearts.sql`](20261129_selfie_owner_hearts.sql)
+   to enable self-hearts without push notifications. If Web Push SQL is already
+   installed, apply only the new migration.
 2. **Configure the Edge Function.** Generate one VAPID key pair (for example
    with `npx web-push@3.6.7 generate-vapid-keys`). Generate a separate long,
    random scheduler token. In Supabase **Edge Functions → Secrets**, set

@@ -50,7 +50,7 @@ function SelfieHearts({ item, viewerId }: { item: FeedItem; viewerId: string }) 
   const count = `${hearts.names.length} ${hearts.names.length === 1 ? "heart" : "hearts"}`;
   return (
     <div className="space-y-1">
-      {owner_id === viewerId ? (
+      {owner_id === viewerId && !hearts.owner_can_heart ? (
         <p className="text-sm">{count}</p>
       ) : (
         <Button

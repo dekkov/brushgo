@@ -92,6 +92,8 @@ The home feed combines your own selfies and friends' authorized selfies. Friend 
 
 ## Notifications
 
+You can heart your own selfies in the home feed without sending a notification.
+
 In **Settings → Notifications**, choose which alerts you want, then enable each device separately. Optional alerts cover missed check-ins (10 AM and 9 PM in your account time zone), incoming friend requests, and hearts on your selfies. They don't include names, photos, or streaks, and delivery is best-effort. On iPhone and iPad, use Brushy from the Home Screen. The in-app check-in prompts work without push.
 
 For owners, see [Web Push deployment](docs/sql/web-push-deployment.md).
