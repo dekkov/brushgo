@@ -84,7 +84,12 @@ app hides heart controls until the database returns heart summaries.
 
 With two friends, heart a shared selfie and refresh as the owner to verify the
 count and name. Remove the heart, then add it again and retake or delete the
-selfie. Verify that the old heart does not remain. No push notifications are sent.
+selfie. Verify that the old heart does not remain.
+
+After applying the Web Push migration, run
+[`20261129_selfie_owner_hearts.sql`](20261129_selfie_owner_hearts.sql) once to
+enable hearts on your own selfies in the updated app. These hearts never send
+push notifications. No changes to the dispatcher or Cron job are needed.
 
 <details>
 <summary>Developer reference: permissions, API, testing, and rollback</summary>
@@ -204,8 +209,9 @@ slot,verified,captured_at,audience}]`, newest first. Only authorized captures
 - After the hearts migration, feed items also include `hearts: {names: string[],
   hearted: boolean}`. The count is `names.length`; `hearted` is for the current
   viewer. `set_heart` takes `{id,revision,hearted: boolean}` and returns the
-  refreshed summary. Only friends who currently have access to that revision
-  may write a heart; the owner can read summaries but cannot react.
+  refreshed summary. Friends with current access may react. After the owner
+  hearts migration, the summary also has `owner_can_heart: true`, and the owner
+  can react without triggering a notification.
   SQL matches `computeStreak`: consecutive days with both AM and PM, ending
   today or yesterday if today is incomplete, using the owner's stored timezone.
 - `save.local_date` is an actual date in `YYYY-MM-DD` form; `slot` is `am|pm`;

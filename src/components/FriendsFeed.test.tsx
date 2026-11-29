@@ -128,7 +128,7 @@ describe("combined selfie feed", () => {
     });
   });
 
-  it("shows heart names to the owner without allowing a self-reaction", async () => {
+  it("shows heart names without a self-reaction button on the older database", async () => {
     mocks.action.mockResolvedValue({
       owner: null,
       items: [{ ...photo, owner_id: id, hearts: { names: ["Ada"], hearted: false } }],
@@ -138,5 +138,27 @@ describe("combined selfie feed", () => {
     expect(await screen.findByText("Hearted by Ada")).toBeInTheDocument();
     expect(screen.getByText("1 heart")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Heart selfie/ })).not.toBeInTheDocument();
+  });
+
+  it("lets an unnamed owner heart and unheart their private selfie", async () => {
+    const empty = { names: [], hearted: false, owner_can_heart: true };
+    mocks.action
+      .mockResolvedValueOnce({
+        owner: null,
+        items: [{ ...photo, owner_id: id, display_name: null, audience: "only_me", hearts: empty }],
+        next: null,
+      })
+      .mockResolvedValueOnce({ ...empty, names: ["Selfie owner"], hearted: true })
+      .mockResolvedValueOnce(empty);
+    show();
+    const button = await screen.findByRole("button", { name: "Heart selfie: 0 hearts" });
+    fireEvent.click(button);
+    expect(await screen.findByText("Hearted by Selfie owner")).toBeInTheDocument();
+    expect(button).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(button);
+    await waitFor(() => expect(button).toHaveAttribute("aria-pressed", "false"));
+    expect(mocks.action).toHaveBeenLastCalledWith({
+      data: { action: "set_heart", data: { id, revision: other, hearted: false } },
+    });
   });
 });

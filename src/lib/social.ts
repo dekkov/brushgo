@@ -114,12 +114,13 @@ export type SocialState = z.infer<typeof socialStateSchema>;
 export const heartSummarySchema = z.object({
   names: z.array(z.string()),
   hearted: z.boolean(),
+  owner_can_heart: z.boolean().optional(),
 });
 export const feedItemSchema = z.object({
   id: uuid,
   revision: uuid,
   owner_id: uuid,
-  display_name: z.string(),
+  display_name: z.string().nullable(),
   streak: z.number().int().nonnegative(),
   local_date: z.string(),
   slot: z.enum(["am", "pm"]),
